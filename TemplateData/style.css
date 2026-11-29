@@ -1,0 +1,29 @@
+/* Shatterlink WebGL template. Why custom: the default template pins the canvas at 540x960 CSS px on
+   desktop, so any window shorter than 960 px scrolls and crops the HUD (top score bar, bottom labels). */
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #111 }
+
+/* Largest 9:16 box that fits the window (dvh: excludes mobile browser toolbars). UI is authored for portrait. */
+#unity-container {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  height: min(100dvh, calc(100vw * 16 / 9));
+  aspect-ratio: 9 / 16;
+}
+#unity-canvas { display: block; width: 100%; height: 100%; background: #1F1F20 }
+
+/* Phones: fill the whole screen like the default template did; the game's UI adapts to any portrait ratio. */
+#unity-container.unity-mobile { left: 0; top: 0; transform: none; width: 100%; height: 100%; aspect-ratio: auto }
+
+#unity-loading-bar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none }
+#unity-logo { width: 154px; height: 130px; background: url('unity-logo-dark.png') no-repeat center }
+#unity-progress-bar-empty { width: 141px; height: 18px; margin-top: 10px; margin-left: 6.5px; background: url('progress-bar-empty-dark.png') no-repeat center }
+#unity-progress-bar-full { width: 0%; height: 18px; margin-top: 10px; background: url('progress-bar-full-dark.png') no-repeat center }
+#unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); background: white; padding: 10px; display: none }
+
+/* Fullscreen button sits in the page corner, outside the canvas, so it never covers game UI. Hidden on phones
+   (itch.io adds its own fullscreen button; phone browsers rarely allow it). */
+#unity-fullscreen-button {
+  position: fixed; right: 8px; bottom: 8px; width: 38px; height: 38px; cursor: pointer; opacity: 0.6;
+  background: url('fullscreen-button.png') no-repeat center;
+}
+#unity-fullscreen-button:hover { opacity: 1 }
+.unity-mobile ~ #unity-fullscreen-button { display: none }
