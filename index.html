@@ -72,12 +72,25 @@
 
       document.querySelector("#unity-loading-bar").style.display = "block";
 
+      // Resolves once the canvas has a real size. Why: if Unity starts while the page is 0x0 (hidden iframe,
+      // collapsed panel, tab opened in the background), URP's render graph fails every frame with
+      // "RenderTextureDesc width must be greater than zero" and never recovers after the window grows
+      // (seen 2026-11-28). Shrinking to ~0 mid-game recovers fine, so only the start needs guarding.
+      function waitForCanvasSize() {
+        return new Promise((resolve) => {
+          const ok = () => canvas.clientWidth >= 2 && canvas.clientHeight >= 2;
+          if (ok()) return resolve();
+          const ro = new ResizeObserver(() => { if (ok()) { ro.disconnect(); resolve(); } });
+          ro.observe(canvas);
+        });
+      }
+
       var script = document.createElement("script");
       script.src = loaderUrl;
       script.onload = () => {
-        createUnityInstance(canvas, config, (progress) => {
+        waitForCanvasSize().then(() => createUnityInstance(canvas, config, (progress) => {
           document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
-        }).then((unityInstance) => {
+        })).then((unityInstance) => {
           document.querySelector("#unity-loading-bar").style.display = "none";
           document.querySelector("#unity-fullscreen-button").onclick = () => unityInstance.SetFullscreen(1);
         }).catch((message) => {
