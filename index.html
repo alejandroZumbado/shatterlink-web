@@ -24,6 +24,7 @@
       <div id="unity-warning"> </div>
     </div>
     <div id="unity-fullscreen-button" title="Fullscreen"></div>
+    <script src="TemplateData/resilient-fetch.js"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas");
 
@@ -85,8 +86,18 @@
         });
       }
 
+      // Shown once the download fails for good. Files already downloaded stay cached, so a reload continues from there.
+      var downloadFailed = false;
+      function showDownloadError() {
+        if (downloadFailed) return;
+        downloadFailed = true;
+        unityShowBanner('Connection lost while downloading the game. <button onclick="location.reload()">Try again</button>', 'error');
+      }
+      installResilientFetch((url) => url.includes(buildUrl + "/"), showDownloadError);
+
       var script = document.createElement("script");
       script.src = loaderUrl;
+      script.onerror = showDownloadError;
       script.onload = () => {
         waitForCanvasSize().then(() => createUnityInstance(canvas, config, (progress) => {
           document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
@@ -94,7 +105,8 @@
           document.querySelector("#unity-loading-bar").style.display = "none";
           document.querySelector("#unity-fullscreen-button").onclick = () => unityInstance.SetFullscreen(1);
         }).catch((message) => {
-          alert(message);
+          // After a failed download Unity also aborts with a cryptic wasm error; the banner already explains it.
+          if (!downloadFailed) alert(message);
         });
       };
       document.body.appendChild(script);
