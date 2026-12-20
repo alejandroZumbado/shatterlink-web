@@ -93,7 +93,12 @@
         downloadFailed = true;
         unityShowBanner('Connection lost while downloading the game. <button onclick="location.reload()">Try again</button>', 'error');
       }
-      installResilientFetch((url) => url.includes(buildUrl + "/"), showDownloadError);
+      // Its script is a separate download too: if that one fails, play without retries instead of not starting at all.
+      if (typeof installResilientFetch === "function") {
+        installResilientFetch((url) => url.includes(buildUrl + "/"), showDownloadError);
+      } else {
+        console.warn("[download] resilient-fetch.js did not load; downloads will not be retried");
+      }
 
       var script = document.createElement("script");
       script.src = loaderUrl;
